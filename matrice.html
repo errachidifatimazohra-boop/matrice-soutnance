@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Matrice d'Impact - Recommandations</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a3a5c 0%, #2c5f8a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 900px;
+            width: 100%;
+        }
+        
+        h2 {
+            text-align: center;
+            color: #1a3a5c;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        /* La matrice */
+        .matrix {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border: 2px solid #e0e0e0;
+            overflow: hidden;
+        }
+        
+        /* Quadrants colorés */
+        .quadrant {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: rgba(255,255,255,0.3);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .q1 { 
+            top: 0; 
+            right: 0; 
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+        }
+        .q2 { 
+            top: 0; 
+            left: 0; 
+            background: linear-gradient(135deg, #ffd93d 0%, #f9c846 100%);
+        }
+        .q3 { 
+            bottom: 0; 
+            right: 0; 
+            background: linear-gradient(135deg, #6bcf7f 0%, #5ab969 100%);
+        }
+        .q4 { 
+            bottom: 0; 
+            left: 0; 
+            background: linear-gradient(135deg, #4ecdc4 0%, #44b3ab 100%);
+        }
+        
+        /* Axes */
+        .axis-y {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%) rotate(-90deg);
+            color: #1a3a5c;
+            font-weight: bold;
+            font-size: 13px;
+            white-space: nowrap;
+            letter-spacing: 1px;
+        }
+        
+        .axis-x {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #1a3a5c;
+            font-weight: bold;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+        
+        /* Flèches d'axes */
+        .arrow-y {
+            position: absolute;
+            left: 50%;
+            top: 10px;
+            width: 2px;
+            height: 40px;
+            background: #1a3a5c;
+        }
+        
+        .arrow-y::after {
+            content: '▲';
+            position: absolute;
+            top: -15px;
+            left: -6px;
+            color: #1a3a5c;
+            font-size: 14px;
+        }
+        
+        .arrow-x {
+            position: absolute;
+            right: 10px;
+            bottom: 50%;
+            width: 40px;
+            height: 2px;
+            background: #1a3a5c;
+        }
+        
+        .arrow-x::after {
+            content: '▶';
+            position: absolute;
+            right: -15px;
+            top: -6px;
+            color: #1a3a5c;
+            font-size: 14px;
+        }
+        
+        /* Bulles */
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            text-align: center;
+            padding: 10px;
+            border: 3px solid white;
+            z-index: 10;
+        }
+        
+        .bubble:hover {
+            transform: scale(1.15);
+            z-index: 100;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+        
+        .bubble .icon {
+            font-size: 24px;
+            margin-bottom: 3px;
+        }
+        
+        .bubble .label {
+            font-size: 11px;
+            line-height: 1.2;
+        }
+        
+        .bubble .impact {
+            font-size: 9px;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+        
+        /* Positionnement des bulles */
+        .b1 {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            left: 15%;
+            bottom: 20%;
+        }
+        
+        .b2 {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            left: 35%;
+            bottom: 35%;
+        }
+        
+        .b3 {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            right: 20%;
+            top: 25%;
+        }
+        
+        .b4 {
+            width: 110px;
+            height: 110px;
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            right: 15%;
+            bottom: 30%;
+        }
+        
+        /* Légende */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #555;
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+        }
+        
+        /* Tooltip */
+        .tooltip {
+            position: fixed;
+            background: #1a3a5c;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            max-width: 280px;
+            display: none;
+            z-index: 1000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            line-height: 1.5;
+        }
+        
+        .tooltip::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 10px 10px 0;
+            border-style: solid;
+            border-color: #1a3a5c transparent transparent;
+        }
+        
+        /* Animation d'entrée */
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .bubble {
+            animation: popIn 0.6s ease forwards;
+        }
+        
+        .b1 { animation-delay: 0.2s; transform: scale(0); }
+        .b2 { animation-delay: 0.4s; transform: scale(0); }
+        .b3 { animation-delay: 0.6s; transform: scale(0); }
+        .b4 { animation-delay: 0.8s; transform: scale(0); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🎯 Matrice d'Impact des Recommandations</h2>
+    <p class="subtitle">Positionnement selon la faisabilité et l'impact attendu</p>
+    
+    <div class="matrix">
+        <!-- Quadrants -->
+        <div class="quadrant q1">Fort impact / Faible faisabilité</div>
+        <div class="quadrant q2">Fort impact / Forte faisabilité</div>
+        <div class="quadrant q3">Faible impact / Faible faisabilité</div>
+        <div class="quadrant q4">Faible impact / Forte faisabilité</div>
+        
+        <!-- Axes -->
+        <div class="arrow-y"></div>
+        <div class="axis-y">IMPACT ATTENDU →</div>
+        <div class="arrow-x"></div>
+        <div class="axis-x">FAISABILITÉ →</div>
+        
+        <!-- Bulles -->
+        <div class="bubble b1" data-tooltip="📋 Lettre de recommandations structurée (risque/impact). Améliore l'appropriation par les dirigeants non comptables. Délai: immédiat.">
+            <div class="icon">📝</div>
+            <div class="label">Lettre<br>structurée</div>
+            <div class="impact">★★★</div>
+        </div>
+        
+        <div class="bubble b2" data-tooltip="📊 Tableau de bord financier intégré (BFR, délais, couverture). Permet aux dirigeants de visualiser l'impact de leurs décisions. Délai: court terme.">
+            <div class="icon">📈</div>
+            <div class="label">Tableau de<br>bord financier</div>
+            <div class="impact">★★★</div>
+        </div>
+        
+        <div class="bubble b3" data-tooltip="⚖️ Obligation de publication des rapports CAC + délais max de production. Renforce la transparence démocratique. Délai: long terme (réforme légale).">
+            <div class="icon">⚖️</div>
+            <div class="label">Publication<br>obligatoire</div>
+            <div class="impact">★★</div>
+        </div>
+        
+        <div class="bubble b4" data-tooltip="💰 Conditionner partiellement la rémunération du CAC à des indicateurs de performance. Aligne les incitations sur la création de valeur. Délai: moyen terme.">
+            <div class="icon">💰</div>
+            <div class="label">Rémunération<br>liée perf.</div>
+            <div class="impact">★★★</div>
+        </div>
+    </div>
+    
+    <!-- Légende -->
+    <div class="legend">
+        <div class="legend-item">
+            <div class="legend-color" style="background: #e74c3c;"></div>
+            <span>Cabinets d'audit</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #3498db;"></div>
+            <span>Cabinets d'audit</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #9b59b6;"></div>
+            <span>Législateur</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #e67e22;"></div>
+            <span>EP / État</span>
+        </div>
+    </div>
+</div>
+
+<!-- Tooltip -->
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+    const bubbles = document.querySelectorAll('.bubble');
+    const tooltip = document.getElementById('tooltip');
+    
+    bubbles.forEach(bubble => {
+        bubble.addEventListener('mouseenter', (e) => {
+            tooltip.innerHTML = e.target.dataset.tooltip;
+            tooltip.style.display = 'block';
+        });
+        
+        bubble.addEventListener('mousemove', (e) => {
+            tooltip.style.left = e.clientX - 140 + 'px';
+            tooltip.style.top = e.clientY - 120 + 'px';
+        });
+        
+        bubble.addEventListener('mouseleave', () => {
+            tooltip.style.display = 'none';
+        });
+    });
+</script>
+
+</body>
+</html>
